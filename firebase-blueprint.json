@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "User or AI assistant chat history",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "text": { "type": "string", "maxLength": 5000 },
+        "sender": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "text", "sender", "timestamp"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User profile storing chat history and metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/chats/{chatId}": {
+      "schema": "ChatMessage",
+      "description": "User chat messages collection"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document storing chat history sync across devices"
+    }
+  }
+}

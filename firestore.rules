@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['id', 'userId', 'text', 'sender', 'timestamp']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.text is string && data.text.size() <= 5000 &&
+             data.sender is string && (data.sender == 'user' || data.sender == 'assistant' || data.sender == 'system') &&
+             data.timestamp is string;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid']) &&
+             data.uid is string && data.uid == request.auth.uid;
+    }
+
+    match /chats/{chatId} {
+      allow list: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow get: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && isValidId(chatId) && isValidChatMessage(request.resource.data);
+      allow update: if request.auth != null && isValidId(chatId) && isValidChatMessage(request.resource.data) && request.resource.data.userId == resource.data.userId;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get, list: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.uid == userId && isValidId(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

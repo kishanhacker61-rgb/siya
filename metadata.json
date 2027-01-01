@@ -1,0 +1,12 @@
+{
+  "name": "Siya",
+  "description": "Siya - AI Voice Assistant created by Kishan Prajapati with voice controls, dynamic visualizer, and device integration.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
